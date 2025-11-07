@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Seller Dashboard</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  button { display: block; margin: 10px 0; padding: 10px 20px; font-size: 16px; }
+</style>
+</head>
+<body>
+  <h1>Simple Seller Dashboard</h1>
+  <button onclick="addProduct()">Add Product</button>
+  <button onclick="viewProducts()">View Products</button>
+  <button onclick="sellProduct()">Sell Product</button>
+  <button onclick="viewSalesReport()">View Sales Report</button>
+  <button onclick="exitApp()">Exit</button>
+
+  <script>
+    function addProduct() {
+      alert('Add Product clicked');
+    }
+    function viewProducts() {
+      alert('View Products clicked');
+    }
+    function sellProduct() {
+      alert('Sell Product clicked');
+    }
+    function viewSalesReport() {
+      alert('View Sales Report clicked');
+    }
+    function exitApp() {
+      alert('Exiting application');
+    }
+  </script>
+</body>
+</html> 
