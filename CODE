@@ -1,0 +1,174 @@
+import java.awt.*;
+import java.util.ArrayList;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
+class Product {
+    String id;
+    String name;
+    int quantity;
+    double price;
+
+    Product(String id, String name, int quantity, double price) {
+        this.id = id;
+        this.name = name;
+        this.quantity = quantity;
+        this.price = price;
+    }
+}
+
+public class SellerDashboard extends JFrame {
+
+    private ArrayList<Product> products = new ArrayList<>();
+    private double totalSales = 0;
+    private DefaultTableModel tableModel;
+    private JTable productTable;
+
+    public SellerDashboard() {
+        setTitle("🛍️ Simple Seller Dashboard");
+        setSize(700, 500);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        // --- Header ---
+        JLabel header = new JLabel("SIMPLE SELLER DASHBOARD", JLabel.CENTER);
+        header.setFont(new Font("Arial Black", Font.BOLD, 22));
+        header.setForeground(new Color(30, 144, 255));
+        add(header, BorderLayout.NORTH);
+
+        // --- Center panel with buttons ---
+        JPanel centerPanel = new JPanel(new GridLayout(5, 1, 10, 10));
+        JButton addBtn = new JButton("➕ Add Product");
+        JButton viewBtn = new JButton("📋 View Products");
+        JButton sellBtn = new JButton("💰 Sell Product");
+        JButton reportBtn = new JButton("📊 View Sales Report");
+        JButton exitBtn = new JButton("🚪 Exit");
+
+        for (JButton btn : new JButton[]{addBtn, viewBtn, sellBtn, reportBtn, exitBtn}) {
+            btn.setFont(new Font("Segoe UI", Font.BOLD, 18));
+            btn.setBackground(new Color(230, 240, 255));
+            centerPanel.add(btn);
+        }
+
+        add(centerPanel, BorderLayout.CENTER);
+
+        // --- Table for products ---
+        String[] cols = {"Product ID", "Name", "Quantity", "Price"};
+        tableModel = new DefaultTableModel(cols, 0);
+        productTable = new JTable(tableModel);
+        add(new JScrollPane(productTable), BorderLayout.SOUTH);
+
+        // --- Button Actions ---
+        addBtn.addActionListener(e -> addProduct());
+        viewBtn.addActionListener(e -> viewProducts());
+        sellBtn.addActionListener(e -> sellProduct());
+        reportBtn.addActionListener(e -> showSalesReport());
+        exitBtn.addActionListener(e -> exitApp());
+    }
+
+    private void addProduct() {
+        JTextField idField = new JTextField();
+        JTextField nameField = new JTextField();
+        JTextField qtyField = new JTextField();
+        JTextField priceField = new JTextField();
+
+        Object[] fields = {
+                "Product ID:", idField,
+                "Product Name:", nameField,
+                "Quantity:", qtyField,
+                "Price:", priceField
+        };
+
+        int result = JOptionPane.showConfirmDialog(this, fields, "Add Product", JOptionPane.OK_CANCEL_OPTION);
+        if (result == JOptionPane.OK_OPTION) {
+            try {
+                String id = idField.getText().trim();
+                String name = nameField.getText().trim();
+                int qty = Integer.parseInt(qtyField.getText().trim());
+                double price = Double.parseDouble(priceField.getText().trim());
+
+                products.add(new Product(id, name, qty, price));
+                JOptionPane.showMessageDialog(this, "✅ Product added: " + name);
+                updateTable();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "⚠️ Invalid input! Please try again.");
+            }
+        }
+    }
+
+    private void viewProducts() {
+        updateTable();
+        JOptionPane.showMessageDialog(this, new JScrollPane(productTable),
+                "📋 Product List", JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private void sellProduct() {
+        String productId = JOptionPane.showInputDialog(this, "Enter Product ID to Sell:");
+        if (productId == null || productId.isEmpty()) return;
+
+        Product product = findProductById(productId);
+        if (product == null) {
+            JOptionPane.showMessageDialog(this, "❌ Product not found!");
+            return;
+        }
+
+        String qtyStr = JOptionPane.showInputDialog(this, "Enter Quantity to Sell:");
+        if (qtyStr == null || qtyStr.isEmpty()) return;
+
+        try {
+            int qtyToSell = Integer.parseInt(qtyStr);
+            if (qtyToSell <= 0) throw new NumberFormatException();
+
+            if (qtyToSell > product.quantity) {
+                JOptionPane.showMessageDialog(this, "⚠️ Insufficient stock for " + product.name);
+                return;
+            }
+
+            product.quantity -= qtyToSell;
+            double saleAmount = qtyToSell * product.price;
+            totalSales += saleAmount;
+
+            JOptionPane.showMessageDialog(this,
+                    "💰 Sold " + qtyToSell + " of " + product.name + "\nRevenue: Rs." + saleAmount);
+            updateTable();
+
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "⚠️ Invalid number entered!");
+        }
+    }
+
+    private void showSalesReport() {
+        JOptionPane.showMessageDialog(this,
+                "📊 Total Sales Revenue: Rs." + totalSales,
+                "Sales Report", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void exitApp() {
+        JOptionPane.showMessageDialog(this, "👋 Exiting... Thank you!\nHave a great day!");
+        System.exit(0);
+    }
+
+    private Product findProductById(String id) {
+        for (Product p : products) {
+            if (p.id.equalsIgnoreCase(id)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private void updateTable() {
+        tableModel.setRowCount(0);
+        for (Product p : products) {
+            tableModel.addRow(new Object[]{p.id, p.name, p.quantity, p.price});
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            SellerDashboard dashboard = new SellerDashboard();
+            dashboard.setVisible(true);
+        });
+    }
+}
